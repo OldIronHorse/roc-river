@@ -4,14 +4,13 @@ app [main!] {
     cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
 }
 
-import cli.Stdout
 import River
 import Assert
 
 main! = |_| {
-    results = [
+    _ = [
         Assert.equal(
-            "sum, success",
+            "success",
             Ok(14),
             [1, 2, 3, 4, 5].iter()
                 |> Stream.from_iter()
@@ -24,12 +23,7 @@ main! = |_| {
                 |> Stream.from_iter()
                 |> River.fold_try!(0.I64, |acc, n| acc.div_try(3 - n))
         ),
-    ]
-    _ = Stdout.line!("Ran ${results.len().to_str()} tests:")?
-    _ = Stdout.line!("    ${results.keep_oks(|r| r).len().to_str()} passed")?
-    _ = Stdout.line!("    ${results.keep_errs(|r| r).len().to_str()} failed\n")?
-    _ = results.keep_errs(|r| r)
-        .for_each!(|r| { _ = Stdout.line!(Str.inspect(r)) })
+    ] |> Assert.report!("River.fold_try")?
     Ok({})
 }
 
