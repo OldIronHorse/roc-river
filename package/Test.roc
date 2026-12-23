@@ -8,22 +8,109 @@ import River
 import Assert
 
 main! = |_| {
-    _ = [
-        Assert.equal(
-            "success",
-            Ok(14),
-            [1, 2, 3, 4, 5].iter()
-                |> Stream.from_iter()
-                |> River.fold_try!(0, |acc, n| Ok(acc + n))
-        ),
-        Assert.equal(
-            "error in folding function",
-            Err(DivByZero),
-            [1, 2, 3, 4, 5].iter()
-                |> Stream.from_iter()
-                |> River.fold_try!(0.I64, |acc, n| acc.div_try(3 - n))
-        ),
-    ] |> Assert.report!("River.fold_try")?
+    _ = Assert.run!("River.fold_try!", river_fold_try!)?
+    _ = Assert.run!("River.fold_try_until!", river_fold_try_until!)?
+    _ = Assert.run!("River.map2", river_map2!)?
     Ok({})
 }
 
+river_fold_try! = |{}| [
+    Assert.equal(
+        "success",
+        Ok(15),
+        [1, 2, 3, 4, 5].iter()
+            |> Stream.from_iter()
+            |> River.fold_try!(0, |acc, n| Ok(acc + n))
+    ),
+    Assert.equal(
+        "error in folding function",
+        Err(DivByZero),
+        [1, 2, 3, 4, 5].iter()
+            |> Stream.from_iter()
+            |> River.fold_try!(0.I64, |acc, n| acc.div_try(3 - n))
+    ),
+]
+
+river_fold_try_until! = |{}| [
+    Assert.equal(
+        "run to end",
+        Ok(15.I64),
+        [1, 2, 3, 4, 5].iter()
+            |> Stream.from_iter()
+            |> River.fold_try_until!(
+                0,
+                |acc, n|
+                    if n > 10
+                        Ok(Break(acc))
+                    else
+                        Ok(Continue(acc + n))
+            )
+    ),
+    Assert.equal(
+        "stop early",
+        Ok(10),
+        [1, 2, 3, 4, 5].iter()
+            |> Stream.from_iter()
+            |> River.fold_try_until!(
+                0,
+                |acc, n|
+                    if n > 4
+                        Ok(Break(acc))
+                    else
+                        Ok(Continue(acc + n))
+            )
+    ),
+    Assert.equal(
+        "error early",
+        Err(DivByZero),
+        [1, 2, 3, 4, 5].iter()
+            |> Stream.from_iter()
+            |> River.fold_try_until!(
+                0,
+                |acc, n|
+                    if n > 4
+                        Ok(Break(acc))
+                    else
+                        Ok(Continue(acc.div_try(3 - n)?))
+            )
+    ),
+]
+
+river_map2! = |{}| [
+    Assert.equal(
+        "run to end",
+        [2, 4, 6, 8, 10],
+        {
+            a = [1, 2, 3, 4, 5].iter()
+                |> Stream.from_iter()
+            b = [1, 2, 3, 4, 5].iter()
+                |> Stream.from_iter()
+            a |> River.map2(b, |n1, n2| n1 + n2)
+                .collect!()
+        }
+    ),
+    Assert.equal(
+        "first stream shorter",
+        [2, 4, 6, 8],
+        {
+            a = [1, 2, 3, 4].iter()
+                |> Stream.from_iter()
+            b = [1, 2, 3, 4, 5].iter()
+                |> Stream.from_iter()
+            a |> River.map2(b, |n1, n2| n1 + n2)
+                .collect!()
+        }
+    ),
+    Assert.equal(
+        "second stream shorter",
+        [2, 4, 6, 8],
+        {
+            a = [1, 2, 3, 4, 5].iter()
+                |> Stream.from_iter()
+            b = [1, 2, 3, 4].iter()
+                |> Stream.from_iter()
+            a |> River.map2(b, |n1, n2| n1 + n2)
+                .collect!()
+        }
+    ),
+]

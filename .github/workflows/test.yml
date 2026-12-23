@@ -31,4 +31,4 @@ jobs:
       - name: Check the Roc version
         run: roc --version
       - name: Test library
-        run: roc test package/main.roc
+        run: roc run package/Test.roc

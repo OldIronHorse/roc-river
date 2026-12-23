@@ -10,10 +10,11 @@ Assert := {}.{
             Err(AssertionFailed(case, { expected, actual }))
         }
 
-    report! : List(Try({ case: Str }, _)), Str => Try({}, _)
-    report! = |results, suite| {
+    run! : Str, ({} => List(Try({ case: Str }, _))) => Try({}, _)
+    run! = |name, cases| {
+        results = cases({})
         failures = results.keep_errs(|r| r)
-        _ = Stdout.line!("\nSuite: ${suite}")?
+        _ = Stdout.line!("\nSuite: ${name}")?
         _ = Stdout.line!("Ran ${results.len().to_str()} tests:")?
         _ = Stdout.line!("    ${results.keep_oks(|r| r).len().to_str()} passed")?
         _ = Stdout.line!("    ${failures.len().to_str()} failed\n")?
@@ -23,19 +24,4 @@ Assert := {}.{
         else
             Err(Exit(failures.len().to_i32_wrap()))
     }
-
-    false = |b|
-        if b {
-            dbg "Expected False"
-            False
-        } else
-            True
-
-    true = |b|
-        if b
-            True
-        else {
-            dbg "Expected True"
-            False
-        }
 }
