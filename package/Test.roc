@@ -9,10 +9,11 @@ import River
 import Assert
 
 main! = |_| {
-    _ = Assert.run!("River.fold_try!", river_fold_try!)?
-    _ = Assert.run!("River.fold_try_until!", river_fold_try_until!)?
-    _ = Assert.run!("River.map2", river_map2!)?
-    Ok({})
+    Assert.summarise!([
+        Assert.suite("River.fold_try!", river_fold_try!),
+        Assert.suite("River.fold_try_until!", river_fold_try_until!),
+        Assert.suite("River.map2", river_map2!),
+    ])
 }
 
 river_fold_try! = |{}| [
@@ -68,7 +69,7 @@ river_fold_try_until! = |{}| [
         [1, 2, 3, 4, 5].iter()
             |> Stream.from_iter()
             |> River.fold_try_until!(
-                0,
+                0.I64,
                 |acc, n|
                     if n > 4
                         Ok(Break(acc))
