@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: UPL-1.0
 # Copyright (c) 2026 Simon Redding
+
 app [main!] {
     cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
 }
@@ -49,12 +50,13 @@ river_fold_try_until! = |{}| [
     Assert.equal(
         "stop early",
         Ok(10),
-        [1, 2, 3, 4, 5].iter()
+        [1, 2, 3, 4, 5, 6, 7, 8].iter()
             |> Stream.from_iter()
+            .map(|n| if n > 5 { crash "pulled too far" } else n)
             |> River.fold_try_until!(
                 0,
                 |acc, n|
-                    if n > 4
+                    if n == 5
                         Ok(Break(acc))
                     else
                         Ok(Continue(acc + n))

@@ -3,41 +3,56 @@
 
 River := {}.{
     fold_try! : Stream(a), acc, (acc, a => Try(acc, _)) => Try(acc, _)
-    fold_try! = |stream, acc, fn|
-        match stream.next!() {
-            One({item, rest}) =>
-                rest |> fold_try!(fn(acc, item)?, fn)
-            Skip({rest}) =>
-                rest |> fold_try!(acc, fn)
-            Done =>
-                Ok(acc)
+    fold_try! = |stream, init, fn| {
+        var $acc = init
+        for! item in stream {
+            $acc = fn($acc, item)?
         }
+        Ok($acc)
+    }
 
     fold_try_until! : Stream(a), acc, (acc, a => Try([Break(acc), Continue(acc)],_)) => Try(acc, _)
-    fold_try_until! = |stream, acc, fn|
-        match stream.next!() {
-            One({item, rest}) =>
-                match fn(acc, item) {
-                    Ok(Continue(acc1)) => rest |> fold_try_until!(acc1, fn)
-                    Ok(Break(acc1)) => Ok(acc1)
-                    Err(e) => Err(e)
-                }
-            Skip({rest}) =>
-                rest |> fold_try_until!(acc, fn)
-            Done =>
-                Ok(acc)
-        }
+    fold_try_until! = |stream, init, fn| {
+        var $acc = init
+        for! item in stream
+            match fn($acc, item)? {
+                Continue(acc1) => { $acc = acc1 }
+                Break(acc1) => return Ok(acc1)
+            }
+        Ok($acc)
+    }
 
-    map2 : Stream(a), Stream(b), (a, b => c) => Stream(c)
+    # if you know one stream is shorter make it a
+    # if you know one stream is endless make it b
+    map2 : Stream(a), Stream(b), (a, b => c) -> Stream(c)
     map2 = |a, b, fn|
         Stream.custom(
             (a, b),
             Err(Unknown),
             |(sa, sb)|
-                match (eat_skips!(sa), eat_skips!(sb)) {
-                    (One({ item: ia, rest: ra }), One({ item: ib, rest: rb })) =>
-                        Ok((fn(ia, ib), (ra, rb)))
-                    (Done, _) | (_, Done) => Err(NoMore)
+                match eat_skips!(sa) {
+                    One({ item: ia, rest: ra }) =>
+                        match eat_skips!(sb) {
+                            One({ item: ib, rest: rb }) =>
+                                Ok((fn(ia, ib), (ra, rb)))
+                            Done => Err(NoMore)
+                        }
+                    Done => Err(NoMore)
+                }
+        )
+
+    prepend : Stream(a), List(a) -> Stream(a)
+    prepend = |stream, items|
+        Stream.custom(
+            (stream, items),
+            Err(Unknown),
+            |(s, its)|
+                match its {
+                    [item, .. as rest] => Ok((item, (s, rest)))
+                    [] => match eat_skips!(s) {
+                        One({ item, rest }) => Ok((item, (rest, [])))
+                        Done => Err(NoMore)
+                    }
                 }
         )
 
