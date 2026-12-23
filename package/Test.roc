@@ -3,13 +3,14 @@
 
 app [main!] {
     cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+    assert: "https://github.com/OldIronHorse/roc-assert/releases/download/0.0.2/HzAN3QQRXRVB8HAbBKQrQSKpSbQjXcTLxFvhEfLiDuHW.tar.zst",
 }
 
+import assert.Assert
 import River
-import Assert
 
 main! = |_| {
-    Assert.summarise!([
+    Assert.run_suites!([
         Assert.suite("River.fold_try!", river_fold_try!),
         Assert.suite("River.fold_try_until!", river_fold_try_until!),
         Assert.suite("River.map2", river_map2!),
