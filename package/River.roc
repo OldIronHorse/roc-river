@@ -22,8 +22,12 @@ River := {}.{
         Ok($acc)
     }
 
-    # if you know one stream is shorter make it a
-    # if you know one stream is endless make it b
+    ## Maps a function onto the items in a pair of Streams
+    ##
+    ## If b is exhausted before a the last item drawn from a will be lost
+    ## So if this matters to you:
+    ##  if you know one stream is shorter make it a
+    ##  if you know one stream is endless make it b
     map2 : Stream(a), Stream(b), (a, b => c) -> Stream(c)
     map2 = |a, b, fn|
         Stream.custom(
