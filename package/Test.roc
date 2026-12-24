@@ -3,29 +3,30 @@
 
 app [main!] {
     cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
-    assert: "https://github.com/OldIronHorse/roc-assert/releases/download/0.0.2/HzAN3QQRXRVB8HAbBKQrQSKpSbQjXcTLxFvhEfLiDuHW.tar.zst",
+    assert: "https://github.com/OldIronHorse/roc-assert/releases/download/0.1.0/58wbaYneD6TU5fCCGhqvDSUey6VTqTNcaY263eHLT3T.tar.zst",
 }
 
-import assert.Assert
+import cli.Stdout
+import assert.Assert!
 import River
 
 main! = |_| {
-    Assert.run_suites!([
-        Assert.suite("River.fold_try!", river_fold_try!),
-        Assert.suite("River.fold_try_until!", river_fold_try_until!),
-        Assert.suite("River.map2", river_map2!),
-    ])
+    Assert!.run_suites!([
+        Assert!.suite("River.fold_try!", river_fold_try!),
+        Assert!.suite("River.fold_try_until!", river_fold_try_until!),
+        Assert!.suite("River.map2", river_map2!),
+    ], Stdout.line!)
 }
 
 river_fold_try! = |{}| [
-    Assert.equal(
+    Assert!.equal(
         "success",
         Ok(15),
         [1, 2, 3, 4, 5].iter()
             |> Stream.from_iter()
             |> River.fold_try!(0, |acc, n| Ok(acc + n))
     ),
-    Assert.equal(
+    Assert!.equal(
         "error in folding function",
         Err(DivByZero),
         [1, 2, 3, 4, 5].iter()
@@ -35,7 +36,7 @@ river_fold_try! = |{}| [
 ]
 
 river_fold_try_until! = |{}| [
-    Assert.equal(
+    Assert!.equal(
         "run to end",
         Ok(15.I64),
         [1, 2, 3, 4, 5].iter()
@@ -49,7 +50,7 @@ river_fold_try_until! = |{}| [
                         Ok(Continue(acc + n))
             )
     ),
-    Assert.equal(
+    Assert!.equal(
         "stop early",
         Ok(10),
         [1, 2, 3, 4, 5, 6, 7, 8].iter()
@@ -64,7 +65,7 @@ river_fold_try_until! = |{}| [
                         Ok(Continue(acc + n))
             )
     ),
-    Assert.equal(
+    Assert!.equal(
         "error early",
         Err(DivByZero),
         [1, 2, 3, 4, 5].iter()
@@ -81,7 +82,7 @@ river_fold_try_until! = |{}| [
 ]
 
 river_map2! = |{}| [
-    Assert.equal(
+    Assert!.equal(
         "run to end",
         [2, 4, 6, 8, 10],
         {
@@ -93,7 +94,7 @@ river_map2! = |{}| [
                 .collect!()
         }
     ),
-    Assert.equal(
+    Assert!.equal(
         "first stream shorter",
         [2, 4, 6, 8],
         {
@@ -105,7 +106,7 @@ river_map2! = |{}| [
                 .collect!()
         }
     ),
-    Assert.equal(
+    Assert!.equal(
         "second stream shorter",
         [2, 4, 6, 8],
         {
